@@ -14,10 +14,20 @@ android {
         versionName '0.2'
     }
 
+    signingConfigs {
+        // fixed key, so every new APK installs over the previous one
+        blot {
+            storeFile file('blot.keystore')
+            storePassword 'blot2026'
+            keyAlias 'blot'
+            keyPassword 'blot2026'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug   // lets "assembleRelease" produce an installable APK right away
+            signingConfig signingConfigs.blot
         }
     }
 
