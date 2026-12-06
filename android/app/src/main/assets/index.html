@@ -30,7 +30,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 
 .page{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;padding-top:env(safe-area-inset-top,0px)}
 .pen{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.pen path{fill:none;stroke:var(--ink-dark);stroke-linecap:round;stroke-linejoin:round}
+.pen path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
 
 .bar{display:flex;align-items:center;justify-content:flex-end;gap:2px;height:46px;position:relative;z-index:2}
 .ib{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#5d5a52}
@@ -40,37 +40,40 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 .confirm button{height:38px;padding:0 18px;border-radius:19px;font:500 15px var(--arm)}
 .yes{background:var(--red);color:#fff}.nob{background:rgba(0,0,0,.08);color:#333}
 
-.cols{display:grid;grid-template-columns:28px 1fr 1fr 76px}
+.cols{display:grid;grid-template-columns:1fr 1fr 84px}
 .cols > *{min-width:0}
 .names > *{display:flex;align-items:flex-end;justify-content:center;height:40px}
 .names input{width:100%;min-width:0;border:0;background:transparent;text-align:center;padding:0;outline:none;
   font:600 23px var(--hand);color:var(--ink-dark);-webkit-user-select:text;user-select:text}
-.nmv{display:inline-block;cursor:pointer;padding-bottom:2px;color:var(--ink-dark);white-space:nowrap}
+.nmv{display:inline-block;cursor:pointer;padding-bottom:2px;color:var(--ink);white-space:nowrap}
 .nmv.lat{font:600 30px/1 var(--hand)}
-.nmv.arm{font:400 36px/1 var(--armh);color:var(--ink-dark)}
+.nmv.arm{font:400 36px/1 var(--armh);color:var(--ink)}
 .nmv.arm i{display:inline-block;font-style:normal}
 .names input{border-bottom:2px solid var(--red);font:500 20px var(--ui);color:var(--ink-dark);background:rgba(255,255,255,.6);border-radius:6px 6px 0 0;height:36px}
 .totals > *{display:flex;align-items:center;justify-content:center;height:68px}
 .sc{font:700 56px/1 var(--hand);color:var(--red);position:relative;display:inline-block}
 #sA{transform:rotate(-2deg)} #sB{transform:rotate(1.5deg)}
-.sc.lead:after{content:"";position:absolute;left:-16px;right:-16px;top:50%;height:60px;margin-top:-30px;transform:rotate(-4deg);
+.sc.lead-off:after{content:"";position:absolute;left:-16px;right:-16px;top:50%;height:60px;margin-top:-30px;transform:rotate(-4deg);
   border:2px solid var(--red);border-radius:52% 46% 55% 44%/56% 44% 58% 42%;opacity:.7}
-.cnt{font:600 24px var(--hand);color:var(--pencil)}
-.gap{height:14px}
+.cnt{font:700 32px var(--hand);color:var(--ink)}
+.gap{height:6px}
 
 .sheet{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:2;padding-bottom:16px}
-body.typing .sheet{padding-bottom:calc(var(--padh) + 16px)}
+.page{transition:padding-bottom .22s ease-out}
+body.typing .page{padding-bottom:var(--padh)}
+.gap2{height:14px;flex:none}
+.totals{position:relative;z-index:2;flex:none;padding-bottom:env(safe-area-inset-bottom,0px)}
 .row{height:var(--line)}
 .row > *{display:flex;align-items:center;justify-content:center;height:100%}
-.no{font:600 18px var(--hand);color:var(--pencil);justify-content:flex-start!important;padding-left:2px}
+.no{font:600 18px var(--hand);color:var(--ink);justify-content:flex-start!important;padding-left:9px}
 .cell{font:600 37px/1 var(--hand);color:var(--ink);position:relative;cursor:pointer;z-index:0}
 .cell .w{display:inline-block}
-.cell.bid{color:var(--ink-dark)}
+.cell.bid{color:var(--ink)}
 .cell.bid .n{font:600 31px/1 var(--hand)}
-.cell.bid .l{font:400 25px var(--armh);color:var(--red);margin-left:3px;display:inline-block}
+.cell.bid .l{font:400 25px var(--armh);color:var(--ink);margin-left:3px;display:inline-block}
 /* empty places to write — three variants for review */
 .blank{display:block;position:relative}
-.row.new .no{color:var(--red);font-weight:700}
+.row.new .no{font-weight:700}
 /* A: a pencil line to write on */
 .vA .blank{width:64%;height:24px}
 .vA .blank svg{position:absolute;left:0;bottom:0;width:100%;height:10px;overflow:visible}
@@ -84,12 +87,17 @@ body.typing .sheet{padding-bottom:calc(var(--padh) + 16px)}
 /* C: a pencil question mark */
 .vC .blank{font:600 30px/1 var(--hand);color:#b9b3a3}
 .vC .row.new .blank{color:rgba(179,51,43,.6)}
-.vC .row.new .no:before{content:"✎ ";font-size:15px}
+/* empty new hand: highlighted without question marks */
+.hl .row.new .blank,.hl2 .row.new .blank{visibility:hidden}
+.hl .row.new{background:rgba(255,212,60,.28);border-radius:8px}
+.hl2 .row.new .cell:not(.on):before{content:"";position:absolute;left:8%;right:8%;top:12%;bottom:10%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(29,53,119,.08);border-radius:6px 12px 7px 10px;transform:rotate(-.8deg);z-index:-1}
+.row.new .no span{display:inline-block;position:relative;font-weight:700;font-size:32px;color:var(--ink)}
+.circ .row.new .no span:after{content:"";position:absolute;left:-7px;right:-7px;top:-4px;bottom:-3px;border:1.6px solid var(--red);border-radius:52% 46% 55% 44%/56% 44% 58% 42%;transform:rotate(-8deg)}
 /* Armenian text with a pen-ink edge */
 .arm-ink{filter:url(#ink)}
 .hn{display:inline-block;white-space:nowrap}
 .hn i{display:inline-block;font-style:normal}
-.tk{font:400 26px var(--armh);color:var(--red);display:inline-block;transform:rotate(-3deg)}
+.tk{font:400 26px var(--armh);color:var(--ink);display:inline-block;transform:rotate(-3deg)}
 
 /* the cell being edited: marker fill, red pen box and a thick caret */
 .cell.on:before{content:"";position:absolute;left:6%;right:6%;top:10%;bottom:8%;background:var(--marker);
@@ -116,13 +124,14 @@ body.typing .pad{transform:translateY(0)}
 .keys .ent{grid-column:1/-1;background:#1d3577;color:#fff;height:52px}
 .keys .ent:active{background:#142755}
 .keys .ent svg{width:30px;height:30px;stroke-width:2.2}
+.keys .let.on{background:var(--red);color:#fff;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
 .keys button.dim{opacity:.35}
 .keys svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 @media (max-height:640px){.keys button{height:42px;font-size:21px}:root{--line:40px}.sc{font-size:46px}.totals > *{height:56px}}
 @media (prefers-reduced-motion:reduce){.caret{animation:none}.pad{transition:none}}
 </style>
 </head>
-<body class="vC">
+<body class="vC hl2">
 <svg width="0" height="0" style="position:absolute"><filter id="ink" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
 <section class="page gut" id="page">
   <svg class="pen" id="pen" aria-hidden="true"></svg>
@@ -136,19 +145,18 @@ body.typing .pad{transform:translateY(0)}
     </div>
   </div>
   <div class="cols names" id="names">
-    <div></div>
     <div><span class="nmv" id="vA_"></span><input id="nA" aria-label="Թիմ 1" maxlength="10" hidden></div>
     <div><span class="nmv" id="vB_"></span><input id="nB" aria-label="Թիմ 2" maxlength="10" hidden></div>
     <div></div>
   </div>
+  <div class="gap"></div>
+  <main class="sheet" id="sheet"><div id="list"></div></main>
+  <div class="gap2"></div>
   <div class="cols totals" id="totals">
-    <div></div>
     <div><span class="sc" id="sA">0</span></div>
     <div><span class="sc" id="sB">0</span></div>
     <div class="cnt" id="cnt">0</div>
   </div>
-  <div class="gap"></div>
-  <main class="sheet" id="sheet"><div id="list"></div></main>
 </section>
 
 <div class="pad gut" id="pad">
@@ -196,18 +204,21 @@ function open(r,c){
   cur={r:r,c:c};
   var v=S.rows[r][c];
   fresh=v!==''&&c!=='bid';
+  document.documentElement.style.setProperty('--padh',$('pad').offsetHeight+'px');
   document.body.classList.add('typing');
   render();
-  setTimeout(reveal,240);
+  setTimeout(function(){drawPen();reveal();},240);
 }
 function close(){
   if(!cur)return false;
   cur=null;fresh=false;
   document.body.classList.remove('typing');
-  commit();save();render();
+  var n=S.rows.length;commit();save();render();
+  setTimeout(function(){drawPen();if(S.rows.length>n)toBottom();},240);
   return true;
 }
 window.blotBack=function(){return close();};
+function toBottom(){var sh=$('sheet');sh.scrollTop=sh.scrollHeight;}
 function reveal(){var el=document.querySelector('.cell.on');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',behavior:'smooth'});}
 
 function press(k){
@@ -268,15 +279,15 @@ function render(){
   S.rows.forEach(function(r){ta+=val(r.a);tb+=val(r.b);if(r.a||r.b)played++;});
   $('sA').textContent=ta;$('sB').textContent=tb;
   $('sA').className='sc'+(ta>tb?' lead':'');$('sB').className='sc'+(tb>ta?' lead':'');
-  $('cnt').textContent=played;
+  $('cnt').textContent=S.rows.length;
   if(document.activeElement!==$('nA'))$('nA').value=S.names[0];
   if(document.activeElement!==$('nB'))$('nB').value=S.names[1];
   nameView('vA_',S.names[0],1);nameView('vB_',S.names[1],2);
   var html='';
-  for(var i=S.rows.length-1;i>=0;i--){
+  for(var i=0;i<S.rows.length;i++){
     var r=S.rows[i];
     var isNew=i===S.rows.length-1&&!done(r);
-    html+='<div class="cols row'+(isNew?' new':'')+'"><div class="no">'+(i+1)+'</div>';
+    html+='<div class="cols row'+(isNew?' new':'')+'">';
     ['a','b','bid'].forEach(function(c,j){
       var on=cur&&cur.r===i&&cur.c===c,inner;
       if(c==='bid'){var n=digits(r.bid);inner=(n?'<span class="n">'+esc(n)+'</span>':'')+letters(r.bid).map(function(x){return '<span class="l">'+x+'</span>';}).join('');}
@@ -289,6 +300,8 @@ function render(){
   if(cur){
     $('what').innerHTML='<b>'+(cur.r+1)+'</b>'+esc(cur.c==='bid'?'Խաղ':S.names[cur.c==='a'?0:1]);
     $('tkKey').className='tk2'+(cur.c==='bid'?' dim':'');
+    var bidNow=S.rows[cur.r].bid;
+    [].forEach.call(document.querySelectorAll('.keys .let'),function(b){var on=bidNow.indexOf(b.getAttribute('data-k'))>=0;b.className='let'+(on?' on':'');b.setAttribute('aria-pressed',on?'true':'false');});
   }
 }
 
@@ -313,15 +326,15 @@ function wobblyH(x1,x2,y,seed){
 function drawPen(){
   var page=$('page').getBoundingClientRect(),cells=$('names').children,tot=$('totals').getBoundingClientRect();
   var w=page.width,h=page.height,top=$('names').getBoundingClientRect().top-page.top+4;
-  var xAB=cells[2].getBoundingClientRect().left-page.left, xBX=cells[3].getBoundingClientRect().left-page.left;
-  var left=cells[1].getBoundingClientRect().left-page.left-4, right=cells[3].getBoundingClientRect().right-page.left;
-  var yT=tot.bottom-page.top+2;
+  var xAB=cells[1].getBoundingClientRect().left-page.left, xBX=cells[2].getBoundingClientRect().left-page.left;
+  var left=cells[0].getBoundingClientRect().left-page.left-4, right=cells[2].getBoundingClientRect().right-page.left;
+  var yT=tot.top-page.top-4;
   var p='';
-  p+='<path stroke-width="1.7" opacity=".85" d="'+wobblyV(xAB,top,h-10,1,-3)+'"/>';
-  p+='<path stroke-width="1.6" opacity=".8" d="'+wobblyV(xBX,top+6,h-16,2,2.5)+'"/>';
+  p+='<path stroke-width="1.7" opacity=".85" d="'+wobblyV(xAB,top,tot.bottom-page.top-6,1,-3)+'"/>';
+  p+='<path stroke-width="1.6" opacity=".8" d="'+wobblyV(xBX,top+6,tot.bottom-page.top-10,2,2.5)+'"/>';
   p+='<path stroke-width="1.6" opacity=".85" d="'+wobblyH(left+2,right-6,top+40,3)+'"/>';
-  p+='<path stroke-width="2" d="'+wobblyH(left,right,yT,4)+'"/>';
-  p+='<path stroke-width="1.8" d="'+wobblyH(left+6,right-4,yT+5,5)+'"/>';
+  p+='<path stroke-width="2" d="'+wobblyH(left,right,yT-5,4)+'"/>';
+  p+='<path stroke-width="1.8" d="'+wobblyH(left+6,right-4,yT,5)+'"/>';
   var svg=$('pen');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=p;
 }
 
@@ -366,8 +379,8 @@ $('yes').onclick=function(){S.rows=[blank()];save();$('no').onclick();render();}
 window.addEventListener('resize',function(){drawPen();if(cur)reveal();});
 var lock=null;function wake(){try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null;});}).catch(function(){});}catch(e){}}
 document.addEventListener('click',wake);
-commit();render();drawPen();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){render();drawPen();});
+commit();render();drawPen();toBottom();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){render();drawPen();toBottom();});
 </script>
 
 </body>
