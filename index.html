@@ -52,6 +52,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 .nmv.lat{font:600 30px/1 var(--hand)}
 .nmv.arm{font:400 36px/1 var(--armh);color:var(--ink-dark)}
 .nmv.arm i{display:inline-block;font-style:normal}
+.names input{border-bottom:2px solid var(--red);font:500 20px var(--ui);color:var(--ink-dark);background:rgba(255,255,255,.6);border-radius:6px 6px 0 0;height:36px}
 .totals > *{display:flex;align-items:center;justify-content:center;height:68px}
 .sc{font:700 56px/1 var(--hand);color:var(--red);position:relative;display:inline-block}
 #sA{transform:rotate(-2deg)} #sB{transform:rotate(1.5deg)}
@@ -120,11 +121,7 @@ body.typing .pad{transform:translateY(0)}
 .keys .ent svg{width:30px;height:30px;stroke-width:2.2}
 .keys button.dim{opacity:.35}
 .keys svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-@media (max-height:640px){.keys button{height:42px;font-size:21px}:root{--line:40px}.sc{font-size:46px}.nmv{display:inline-block;cursor:pointer;padding-bottom:2px;color:var(--ink-dark);white-space:nowrap}
-.nmv.lat{font:600 30px/1 var(--hand)}
-.nmv.arm{font:400 36px/1 var(--armh);color:var(--ink-dark)}
-.nmv.arm i{display:inline-block;font-style:normal}
-.totals > *{height:56px}}
+@media (max-height:640px){.keys button{height:42px;font-size:21px}:root{--line:40px}.sc{font-size:46px}.totals > *{height:56px}}
 @media (prefers-reduced-motion:reduce){.caret{animation:none}.pad{transition:none}}
 </style>
 </head>
@@ -245,6 +242,7 @@ function press(k){
 }
 // team name drawn like pen writing: handwriting font for Latin/Cyrillic, inked and jittered letters for Armenian
 function nameView(id,t,seed){
+  if(!t||!t.trim())t=seed===1?'Մենք':'Դուք';
   var el=$(id),arm=/[\u0530-\u058F]/.test(t);
   el.className='nmv '+(arm?'arm':'lat');
   el.textContent=t;el.style.transform='rotate('+(seed===1?-2:1.5)+'deg)';return;
@@ -345,9 +343,19 @@ document.addEventListener('keydown',function(e){
   if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('ok');else if(e.key==='Escape')close();
 });
 ['nA','nB'].forEach(function(id,i){
-  $(id).addEventListener('focus',function(){close();});
-  $(id).addEventListener('input',function(e){S.names[i]=e.target.value;save();});
-  $(id).addEventListener('blur',function(e){if(!e.target.value.trim()){S.names[i]=i?'Դուք':'Մենք';save();render();}});
+  var inp=$(id),view=$(i?'vB_':'vA_');
+  view.addEventListener('click',function(){
+    close();
+    inp.value=S.names[i]||'';view.hidden=true;inp.hidden=false;inp.focus();
+    try{inp.setSelectionRange(0,inp.value.length);}catch(e){}
+  });
+  inp.addEventListener('input',function(){S.names[i]=inp.value;save();});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();inp.blur();}});
+  inp.addEventListener('blur',function(){
+    if(!inp.value.trim())S.names[i]=i?'Դուք':'Մենք';
+    else S.names[i]=inp.value.trim();
+    inp.hidden=true;view.hidden=false;save();render();drawPen();
+  });
 });
 $('undoBtn').onclick=function(){
   close();
