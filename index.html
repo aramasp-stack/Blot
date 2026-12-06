@@ -62,8 +62,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 .gap{height:6px}
 
 .sheet{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:2;padding-bottom:16px}
-.page{transition:padding-bottom .22s ease-out}
-body.typing .page{padding-bottom:var(--padh)}
+body.typing .sheet{padding-bottom:var(--padh)}
 .gap2{height:14px;flex:none}
 .totals{position:relative;z-index:2;flex:none;padding-bottom:env(safe-area-inset-bottom,0px)}
 .row{height:var(--line)}
@@ -111,11 +110,13 @@ body.typing .page{padding-bottom:var(--padh)}
 
 /* keypad: hidden until a cell is tapped */
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--kbd);box-shadow:0 -2px 10px rgba(0,0,0,.12);
-  transform:translateY(105%);transition:transform .22s ease-out;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  transform:translateY(105%);transition:transform .16s ease-out;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
 body.typing .pad{transform:translateY(0)}
 .padbar{display:flex;align-items:center;justify-content:space-between;height:40px;color:#555;font:500 15px var(--arm)}
 .padbar .what{padding-left:4px}
 .padbar .what b{font:600 22px var(--hand);color:var(--ink);margin-right:6px}
+.padbar .tot{font:700 30px/1 var(--hand);color:var(--red);letter-spacing:.5px}
+.padbar .tot span{color:var(--ink);margin:0 8px;font-weight:600}
 .hide{height:40px;padding:0 10px;display:flex;align-items:center;gap:4px;color:#333}
 .hide svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -165,6 +166,7 @@ body.typing .pad{transform:translateY(0)}
 <div class="pad gut" id="pad">
   <div class="padbar">
     <div class="what" id="what"></div>
+    <div class="tot" id="padTot"></div>
     <button class="hide" id="hideBtn" aria-label="Փակել"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
   <div class="keys" id="keys">
@@ -210,19 +212,25 @@ function open(r,c){
   document.documentElement.style.setProperty('--padh',$('pad').offsetHeight+'px');
   document.body.classList.add('typing');
   render();
-  setTimeout(function(){drawPen();reveal();},240);
+  reveal();
 }
 function close(){
   if(!cur)return false;
   cur=null;fresh=false;
   document.body.classList.remove('typing');
   var n=S.rows.length;commit();save();render();
-  setTimeout(function(){drawPen();if(S.rows.length>n)toBottom();},240);
+  if(S.rows.length>n)toBottom();
   return true;
 }
 window.blotBack=function(){return close();};
 function toBottom(){var sh=$('sheet');sh.scrollTop=sh.scrollHeight;}
-function reveal(){var el=document.querySelector('.cell.on');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',behavior:'smooth'});}
+// keep the page still: scroll the sheet only if the cell being edited is hidden by the keypad
+function reveal(){
+  var el=document.querySelector('.cell.on');if(!el)return;
+  var sh=$('sheet'),r=el.getBoundingClientRect(),limit=window.innerHeight-$('pad').offsetHeight-8,top=sh.getBoundingClientRect().top;
+  if(r.bottom>limit)sh.scrollTop+=r.bottom-limit;
+  else if(r.top<top)sh.scrollTop-=top-r.top;
+}
 
 function press(k){
   if(!cur)return;
@@ -281,6 +289,7 @@ function render(){
   var ta=0,tb=0,played=0;
   S.rows.forEach(function(r){ta+=val(r.a);tb+=val(r.b);if(r.a||r.b)played++;});
   $('sA').textContent=ta;$('sB').textContent=tb;
+  $('padTot').innerHTML=ta+'<span>:</span>'+tb;
   $('sA').className='sc'+(ta>tb?' lead':'');$('sB').className='sc'+(tb>ta?' lead':'');
   $('cnt').textContent=S.rows.length;
   if(document.activeElement!==$('nA'))$('nA').value=S.names[0];
