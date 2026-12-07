@@ -10,8 +10,8 @@ android {
         applicationId 'am.bazarblot'
         minSdk 21          // Android 5.0 and newer
         targetSdk 35
-        versionCode 6
-        versionName '0.6'
+        versionCode 7
+        versionName '0.7'
     }
 
     signingConfigs {
@@ -35,4 +35,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // FileProvider: lets the app hand the score picture to WhatsApp, Telegram and other apps
+    implementation 'androidx.core:core:1.13.1'
 }
