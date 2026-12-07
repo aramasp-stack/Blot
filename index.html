@@ -560,14 +560,13 @@ function drawCard(g){
 }
 function shareGame(g){
   fontsReady(function(){
-    var c=drawCard(g),t=sums(g.rows);
-    var text='Բլոտ · '+g.names[0]+' '+t[0]+' : '+t[1]+' '+g.names[1]+'\nhttps://aramasp-stack.github.io/Blot/';
-    if(window.BlotNative&&window.BlotNative.shareImage){window.BlotNative.shareImage(c.toDataURL('image/png'),text);return;}   // Android app
+    var c=drawCard(g);   // shared as a plain JPEG photo, with no text or link attached
+    if(window.BlotNative&&window.BlotNative.shareImage){window.BlotNative.shareImage(c.toDataURL('image/jpeg',0.92),'');return;}   // Android app
     c.toBlob(function(b){                                                                                                       // browser
-      var f=null;try{f=new File([b],'blot.png',{type:'image/png'});}catch(e){}
-      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:text}).catch(function(){});return;}
-      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='blot-'+fmtDate(g.date)+'.png';document.body.appendChild(a);a.click();a.remove();
-    },'image/png');
+      var f=null;try{f=new File([b],'blot.jpg',{type:'image/jpeg'});}catch(e){}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='blot-'+fmtDate(g.date)+'.jpg';document.body.appendChild(a);a.click();a.remove();
+    },'image/jpeg',0.92);
   });
 }
 window.addEventListener('resize',function(){drawPen();if(cur)reveal();});

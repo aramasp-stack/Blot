@@ -54,24 +54,23 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    /** Called from the page (window.BlotNative) to share the score picture through the phone's share menu. */
+    /** Called from the page (window.BlotNative) to share the score picture (a JPEG photo, no text) through the phone's share menu. */
     private class Bridge {
         @JavascriptInterface
         public void shareImage(String dataUrl, String text) {
             try {
                 String b64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
-                byte[] png = Base64.decode(b64, Base64.DEFAULT);
+                byte[] jpg = Base64.decode(b64, Base64.DEFAULT);
                 File dir = new File(getCacheDir(), "share");
                 if (!dir.exists() && !dir.mkdirs()) return;
-                File file = new File(dir, "blot.png");
+                File file = new File(dir, "blot.jpg");
                 try (FileOutputStream out = new FileOutputStream(file)) {
-                    out.write(png);
+                    out.write(jpg);
                 }
                 Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", file);
                 Intent send = new Intent(Intent.ACTION_SEND);
-                send.setType("image/png");
+                send.setType("image/jpeg");
                 send.putExtra(Intent.EXTRA_STREAM, uri);
-                send.putExtra(Intent.EXTRA_TEXT, text);
                 send.setClipData(ClipData.newRawUri("", uri));
                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
